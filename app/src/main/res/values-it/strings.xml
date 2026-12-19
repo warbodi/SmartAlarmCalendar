@@ -8,8 +8,8 @@
     <string name="tab_settings">Impostazioni</string>
 
     <!-- Calendar Screen -->
-    <string name="multi_days">Multi-Giorni</string>
-    <string name="selection_active">Selezione Attiva</string>
+    <string name="multi_days">Multi</string>
+    <string name="selection_active">Multi</string>
     <string name="selected_days">%d giorni selezionati</string>
     <string name="assign_preset">Assegna Preset</string>
     <string name="clear">Pulisci</string>
@@ -61,6 +61,11 @@
 
     <!-- Settings Screen -->
     <string name="settings_app_title">Impostazioni App</string>
+    <string name="nav_custom_title">Dimensioni Barra di Navigazione (px / dp)</string>
+    <string name="nav_margin_horizontal">Margine Orizzontale: %d dp</string>
+    <string name="nav_corner_radius">Arrotondamento Angoli: %d dp</string>
+    <string name="nav_padding_vertical">Margine Verticale: %d dp</string>
+    <string name="nav_inner_thickness">Spessore Interno: %d dp</string>
     <string name="export_import_title">Backup e Ripristino Preset</string>
     <string name="export_import_subtitle">Esporta o carica i tuoi modelli di sveglia in formato JSON</string>
     <string name="export_btn">Esporta</string>

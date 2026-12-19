@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -36,6 +37,7 @@ import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Snooze
 import androidx.compose.material.icons.filled.Vibration
+import androidx.compose.material.icons.filled.ViewStream
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -43,6 +45,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -67,6 +70,7 @@ fun SettingsScreen(
     onThemeModeChanged: (String) -> Unit = {},
     onExportPresets: (Uri) -> Unit = {},
     onImportPresets: (Uri) -> Unit = {},
+    onNavBarDimensionsChanged: (Int, Int, Int, Int) -> Unit = { _, _, _, _ -> },
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -95,6 +99,10 @@ fun SettingsScreen(
     }
 
     var appTheme by remember { mutableStateOf(prefs.getString("app_theme_mode", "system") ?: "system") }
+    var marginHorizontal by remember { mutableStateOf(prefs.getInt("nav_bar_margin_horizontal", 20)) }
+    var cornerRadius by remember { mutableStateOf(prefs.getInt("nav_bar_corner_radius", 32)) }
+    var paddingVertical by remember { mutableStateOf(prefs.getInt("nav_bar_padding_vertical", 10)) }
+    var innerThickness by remember { mutableStateOf(prefs.getInt("nav_bar_inner_thickness", 2)) }
     val defaultMsg = stringResource(R.string.default_alarm_msg)
     var alarmMessage by remember { mutableStateOf(prefs.getString("alarm_custom_message", defaultMsg) ?: defaultMsg) }
     var ringtoneUri by remember { mutableStateOf(prefs.getString("alarm_ringtone_uri", "") ?: "") }
@@ -123,6 +131,7 @@ fun SettingsScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
+            .statusBarsPadding()
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -223,6 +232,95 @@ fun SettingsScreen(
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(stringResource(R.string.export_btn), fontSize = 18.sp)
                     }
+                }
+            }
+        }
+
+        // 3. Dimensioni Barra di Navigazione (Slider Interattivi Illimitati)
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.ViewStream, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.nav_custom_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+                // Slider Margine Orizzontale (0..120 dp)
+                Column {
+                    Text(
+                        text = stringResource(R.string.nav_margin_horizontal, marginHorizontal),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Slider(
+                        value = marginHorizontal.toFloat(),
+                        onValueChange = {
+                            marginHorizontal = it.toInt()
+                            onNavBarDimensionsChanged(marginHorizontal, cornerRadius, paddingVertical, innerThickness)
+                        },
+                        valueRange = 0f..120f
+                    )
+                }
+
+                // Slider Arrotondamento Angoli (0..80 dp)
+                Column {
+                    Text(
+                        text = stringResource(R.string.nav_corner_radius, cornerRadius),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Slider(
+                        value = cornerRadius.toFloat(),
+                        onValueChange = {
+                            cornerRadius = it.toInt()
+                            onNavBarDimensionsChanged(marginHorizontal, cornerRadius, paddingVertical, innerThickness)
+                        },
+                        valueRange = 0f..80f
+                    )
+                }
+
+                // Slider Margine Verticale (0..60 dp)
+                Column {
+                    Text(
+                        text = stringResource(R.string.nav_padding_vertical, paddingVertical),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Slider(
+                        value = paddingVertical.toFloat(),
+                        onValueChange = {
+                            paddingVertical = it.toInt()
+                            onNavBarDimensionsChanged(marginHorizontal, cornerRadius, paddingVertical, innerThickness)
+                        },
+                        valueRange = 0f..60f
+                    )
+                }
+
+                // Slider Spessore Interno / Altezza (0..60 dp)
+                Column {
+                    Text(
+                        text = stringResource(R.string.nav_inner_thickness, innerThickness),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Slider(
+                        value = innerThickness.toFloat(),
+                        onValueChange = {
+                            innerThickness = it.toInt()
+                            onNavBarDimensionsChanged(marginHorizontal, cornerRadius, paddingVertical, innerThickness)
+                        },
+                        valueRange = 0f..60f
+                    )
                 }
             }
         }
@@ -472,6 +570,8 @@ fun SettingsScreen(
                 }
             }
         }
+
+        Spacer(modifier = Modifier.height(110.dp))
     }
 }
 

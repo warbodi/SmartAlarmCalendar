@@ -27,6 +27,7 @@
             android:name=".MainActivity"
             android:exported="true"
             android:label="@string/app_name"
+            android:screenOrientation="portrait"
             android:theme="@style/Theme.App.Starting"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -39,6 +40,7 @@
             android:name=".alarm.AlarmRingActivity"
             android:exported="true"
             android:launchMode="singleInstance"
+            android:screenOrientation="portrait"
             android:taskAffinity=""
             android:excludeFromRecents="true"
             android:showWhenLocked="true"

@@ -8,8 +8,8 @@
     <string name="tab_settings">Settings</string>
 
     <!-- Calendar Screen -->
-    <string name="multi_days">Multi-Days</string>
-    <string name="selection_active">Selection Active</string>
+    <string name="multi_days">Multi</string>
+    <string name="selection_active">Multi</string>
     <string name="selected_days">%d days selected</string>
     <string name="assign_preset">Assign Preset</string>
     <string name="clear">Clear</string>
@@ -61,6 +61,11 @@
 
     <!-- Settings Screen -->
     <string name="settings_app_title">App Settings</string>
+    <string name="nav_custom_title">Navigation Bar Dimensions (px / dp)</string>
+    <string name="nav_margin_horizontal">Horizontal Margin: %d dp</string>
+    <string name="nav_corner_radius">Corner Radius: %d dp</string>
+    <string name="nav_padding_vertical">Vertical Margin: %d dp</string>
+    <string name="nav_inner_thickness">Bar Thickness: %d dp</string>
     <string name="export_import_title">Backup &amp; Import Presets</string>
     <string name="export_import_subtitle">Save or load your alarm presets as a JSON file</string>
     <string name="export_btn">Export</string>

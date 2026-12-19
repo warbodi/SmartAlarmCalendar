@@ -47,6 +47,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _appThemeMode = MutableStateFlow(prefs.getString("app_theme_mode", "system") ?: "system")
     val appThemeMode: StateFlow<String> = _appThemeMode.asStateFlow()
 
+    private val _navBarMarginHorizontal = MutableStateFlow(prefs.getInt("nav_bar_margin_horizontal", 20))
+    val navBarMarginHorizontal: StateFlow<Int> = _navBarMarginHorizontal.asStateFlow()
+
+    private val _navBarCornerRadius = MutableStateFlow(prefs.getInt("nav_bar_corner_radius", 32))
+    val navBarCornerRadius: StateFlow<Int> = _navBarCornerRadius.asStateFlow()
+
+    private val _navBarPaddingVertical = MutableStateFlow(prefs.getInt("nav_bar_padding_vertical", 10))
+    val navBarPaddingVertical: StateFlow<Int> = _navBarPaddingVertical.asStateFlow()
+
+    private val _navBarInnerThickness = MutableStateFlow(prefs.getInt("nav_bar_inner_thickness", 2))
+    val navBarInnerThickness: StateFlow<Int> = _navBarInnerThickness.asStateFlow()
+
     private val _editingPreset = MutableStateFlow<PresetWithAlarms?>(null)
     val editingPreset: StateFlow<PresetWithAlarms?> = _editingPreset.asStateFlow()
 
@@ -75,6 +87,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setAppThemeMode(mode: String) {
         prefs.edit().putString("app_theme_mode", mode).apply()
         _appThemeMode.value = mode
+    }
+
+    fun updateNavBarDimensions(marginHorizontal: Int, cornerRadius: Int, paddingVertical: Int, innerThickness: Int) {
+        prefs.edit()
+            .putInt("nav_bar_margin_horizontal", marginHorizontal)
+            .putInt("nav_bar_corner_radius", cornerRadius)
+            .putInt("nav_bar_padding_vertical", paddingVertical)
+            .putInt("nav_bar_inner_thickness", innerThickness)
+            .apply()
+        _navBarMarginHorizontal.value = marginHorizontal
+        _navBarCornerRadius.value = cornerRadius
+        _navBarPaddingVertical.value = paddingVertical
+        _navBarInnerThickness.value = innerThickness
     }
 
     fun setSelectedDate(date: LocalDate) {
