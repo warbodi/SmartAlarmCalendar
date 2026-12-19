@@ -81,8 +81,12 @@
     <string name="lang_system">Predefinito di sistema</string>
     <string name="lang_italian">Italiano</string>
     <string name="lang_english">English (Inglese)</string>
-    <string name="theme_title">Tema dell\'App</string>
-    <string name="theme_system">Predefinito di sistema</string>
+    <string name="theme_title">Tema e Colori dell\'App</string>
+    <string name="theme_system">Dinamico Material You (Automatico)</string>
+    <string name="theme_blue">Blu Oceano</string>
+    <string name="theme_green">Verde Smeraldo</string>
+    <string name="theme_red">Rosso Cremisi</string>
+    <string name="theme_orange">Arancione Tramonto</string>
     <string name="theme_light">Tema Chiaro</string>
     <string name="theme_dark">Tema Scuro</string>
     <string name="ring_color_title">Colore Schermata Sveglia</string>

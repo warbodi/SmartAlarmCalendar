@@ -111,7 +111,7 @@ fun PresetsScreen(
             } else {
                 LazyColumn(
                     modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(bottom = 110.dp),
+                    contentPadding = PaddingValues(bottom = 140.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     items(presetsList) { preset ->
@@ -132,7 +132,7 @@ fun PresetsScreen(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(24.dp)
-                .padding(bottom = 80.dp)
+                .padding(bottom = 100.dp)
         )
     }
 }

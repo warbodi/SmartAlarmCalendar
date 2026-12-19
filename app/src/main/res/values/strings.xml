@@ -81,8 +81,12 @@
     <string name="lang_system">System Default</string>
     <string name="lang_italian">Italiano (Italian)</string>
     <string name="lang_english">English</string>
-    <string name="theme_title">App Theme</string>
-    <string name="theme_system">System Default</string>
+    <string name="theme_title">App Theme &amp; Colors</string>
+    <string name="theme_system">Dynamic Material You (Automatic)</string>
+    <string name="theme_blue">Ocean Blue</string>
+    <string name="theme_green">Emerald Green</string>
+    <string name="theme_red">Crimson Red</string>
+    <string name="theme_orange">Sunset Orange</string>
     <string name="theme_light">Light Theme</string>
     <string name="theme_dark">Dark Theme</string>
     <string name="ring_color_title">Alarm Screen Color</string>

@@ -13,6 +13,7 @@ class SmartAlarmApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        com.google.android.material.color.DynamicColors.applyToActivitiesIfAvailable(this)
         createNotificationChannel()
     }
 

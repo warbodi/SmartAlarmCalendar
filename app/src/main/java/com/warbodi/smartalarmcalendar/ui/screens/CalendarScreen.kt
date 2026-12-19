@@ -808,6 +808,7 @@ fun CalendarScreen(
                             }
                         } else {
                             LazyColumn(
+                                contentPadding = PaddingValues(bottom = 140.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                                 modifier = Modifier.weight(1f)
                             ) {

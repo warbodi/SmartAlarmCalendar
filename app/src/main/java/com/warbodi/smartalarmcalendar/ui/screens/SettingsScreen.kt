@@ -340,6 +340,10 @@ fun SettingsScreen(
 
                 listOf(
                     "system" to stringResource(R.string.theme_system),
+                    "blue" to stringResource(R.string.theme_blue),
+                    "green" to stringResource(R.string.theme_green),
+                    "red" to stringResource(R.string.theme_red),
+                    "orange" to stringResource(R.string.theme_orange),
                     "light" to stringResource(R.string.theme_light),
                     "dark" to stringResource(R.string.theme_dark)
                 ).forEach { (value, label) ->
@@ -571,7 +575,7 @@ fun SettingsScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(110.dp))
+        Spacer(modifier = Modifier.height(140.dp))
     }
 }
 
