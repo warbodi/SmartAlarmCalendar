@@ -61,7 +61,7 @@
 
     <!-- Settings Screen -->
     <string name="settings_app_title">App Settings</string>
-    <string name="nav_custom_title">Navigation Bar Dimensions (px / dp)</string>
+    <string name="nav_custom_title">Navigation Bar</string>
     <string name="nav_margin_horizontal">Horizontal Margin: %d dp</string>
     <string name="nav_corner_radius">Corner Radius: %d dp</string>
     <string name="nav_padding_vertical">Vertical Margin: %d dp</string>
@@ -103,6 +103,19 @@
     <string name="pre_alarm_subtitle">Alert 1 hour before scheduled time</string>
     <string name="snooze_duration_title">Snooze Duration</string>
     <string name="snooze_min">%d min</string>
+    <string name="settings_category_alarm">Alarm</string>
+    <string name="settings_category_customization">Appearance</string>
+    <string name="settings_category_system">System &amp; Data</string>
+    <string name="settings_alarm_section_title">Sound &amp; Behavior</string>
+    <string name="settings_nav_summary">H: %1$d • Radius: %2$d • V: %3$d • Size: %4$d dp</string>
+    <string name="settings_permissions_configured">All permissions granted</string>
+    <string name="settings_permissions_missing">%d permission(s) to check</string>
+    <string name="select_ringtone_title">Select Alarm Ringtone</string>
+    <string name="dp_value">%d dp</string>
+    <string name="nav_margin_horizontal_label">Horizontal Margin</string>
+    <string name="nav_corner_radius_label">Corner Radius</string>
+    <string name="nav_padding_vertical_label">Vertical Margin</string>
+    <string name="nav_inner_thickness_label">Bar Thickness</string>
 
     <!-- Alarm Ring Screen & Notifications -->
     <string name="swipe_to_dismiss">SWIPE UP TO DISMISS</string>

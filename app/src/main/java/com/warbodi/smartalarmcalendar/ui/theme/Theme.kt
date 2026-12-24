@@ -23,28 +23,84 @@ private val LightColorScheme = lightColorScheme(
     tertiary = Pink40
 )
 
-private val BlueColorScheme = lightColorScheme(
-    primary = Color(0xFF1E88E5),
-    secondary = Color(0xFF546E7A),
-    tertiary = Color(0xFF00ACC1)
+// Blue Schemes
+private val DarkBlueColorScheme = darkColorScheme(
+    primary = Color(0xFF90CAF9),
+    onPrimary = Color(0xFF0D47A1),
+    primaryContainer = Color(0xFF1565C0),
+    onPrimaryContainer = Color(0xFFE3F2FD),
+    secondary = Color(0xFF80DEEA),
+    surfaceVariant = Color(0xFF263238),
+    onSurfaceVariant = Color(0xFFCFD8DC)
 )
 
-private val GreenColorScheme = lightColorScheme(
-    primary = Color(0xFF43A047),
-    secondary = Color(0xFF558B2F),
-    tertiary = Color(0xFF00897B)
+private val LightBlueColorScheme = lightColorScheme(
+    primary = Color(0xFF1976D2),
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFBBDEFB),
+    onPrimaryContainer = Color(0xFF0D47A1),
+    secondary = Color(0xFF00ACC1),
+    surfaceVariant = Color(0xFFECEFF1)
 )
 
-private val RedColorScheme = lightColorScheme(
-    primary = Color(0xFFE53935),
-    secondary = Color(0xFFD81B60),
-    tertiary = Color(0xFFFB8C00)
+// Green Schemes
+private val DarkGreenColorScheme = darkColorScheme(
+    primary = Color(0xFFA5D6A7),
+    onPrimary = Color(0xFF1B5E20),
+    primaryContainer = Color(0xFF2E7D32),
+    onPrimaryContainer = Color(0xFFE8F5E9),
+    secondary = Color(0xFF80CBC4),
+    surfaceVariant = Color(0xFF1B2E1C),
+    onSurfaceVariant = Color(0xFFC8E6C9)
 )
 
-private val OrangeColorScheme = lightColorScheme(
-    primary = Color(0xFFFB8C00),
+private val LightGreenColorScheme = lightColorScheme(
+    primary = Color(0xFF388E3C),
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFC8E6C9),
+    onPrimaryContainer = Color(0xFF1B5E20),
+    secondary = Color(0xFF00897B),
+    surfaceVariant = Color(0xFFE8F5E9)
+)
+
+// Red Schemes
+private val DarkRedColorScheme = darkColorScheme(
+    primary = Color(0xFFEF9A9A),
+    onPrimary = Color(0xFFB71C1C),
+    primaryContainer = Color(0xFFC62828),
+    onPrimaryContainer = Color(0xFFFFEBEE),
+    secondary = Color(0xFFFFAB91),
+    surfaceVariant = Color(0xFF2C1B1D),
+    onSurfaceVariant = Color(0xFFFFCDD2)
+)
+
+private val LightRedColorScheme = lightColorScheme(
+    primary = Color(0xFFD32F2F),
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFFFCDD2),
+    onPrimaryContainer = Color(0xFFB71C1C),
     secondary = Color(0xFFF4511E),
-    tertiary = Color(0xFF6D4C41)
+    surfaceVariant = Color(0xFFFFEBEE)
+)
+
+// Orange Schemes
+private val DarkOrangeColorScheme = darkColorScheme(
+    primary = Color(0xFFFFCC80),
+    onPrimary = Color(0xFFE65100),
+    primaryContainer = Color(0xFFEF6C00),
+    onPrimaryContainer = Color(0xFFFFF3E0),
+    secondary = Color(0xFFFFB74D),
+    surfaceVariant = Color(0xFF2E2218),
+    onSurfaceVariant = Color(0xFFFFE0B2)
+)
+
+private val LightOrangeColorScheme = lightColorScheme(
+    primary = Color(0xFFF57C00),
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFFFE0B2),
+    onPrimaryContainer = Color(0xFFE65100),
+    secondary = Color(0xFFFB8C00),
+    surfaceVariant = Color(0xFFFFF3E0)
 )
 
 @Composable
@@ -52,10 +108,11 @@ fun SmartAlarmCalendarTheme(
     themeMode: String = "system",
     content: @Composable () -> Unit
 ) {
+    val isSystemDark = isSystemInDarkTheme()
     val darkTheme = when (themeMode) {
         "dark" -> true
         "light" -> false
-        else -> isSystemInDarkTheme()
+        else -> isSystemDark
     }
 
     val context = LocalContext.current
@@ -67,10 +124,10 @@ fun SmartAlarmCalendarTheme(
                 if (darkTheme) DarkColorScheme else LightColorScheme
             }
         }
-        "blue" -> BlueColorScheme
-        "green" -> GreenColorScheme
-        "red" -> RedColorScheme
-        "orange" -> OrangeColorScheme
+        "blue" -> if (darkTheme) DarkBlueColorScheme else LightBlueColorScheme
+        "green" -> if (darkTheme) DarkGreenColorScheme else LightGreenColorScheme
+        "red" -> if (darkTheme) DarkRedColorScheme else LightRedColorScheme
+        "orange" -> if (darkTheme) DarkOrangeColorScheme else LightOrangeColorScheme
         "dark" -> DarkColorScheme
         "light" -> LightColorScheme
         else -> {

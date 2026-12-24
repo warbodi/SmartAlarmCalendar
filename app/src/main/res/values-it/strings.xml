@@ -61,7 +61,7 @@
 
     <!-- Settings Screen -->
     <string name="settings_app_title">Impostazioni App</string>
-    <string name="nav_custom_title">Dimensioni Barra di Navigazione (px / dp)</string>
+    <string name="nav_custom_title">Barra di navigazione</string>
     <string name="nav_margin_horizontal">Margine Orizzontale: %d dp</string>
     <string name="nav_corner_radius">Arrotondamento Angoli: %d dp</string>
     <string name="nav_padding_vertical">Margine Verticale: %d dp</string>
@@ -103,6 +103,19 @@
     <string name="pre_alarm_subtitle">Avviso 1 ora prima dell\'orario</string>
     <string name="snooze_duration_title">Durata Snooze</string>
     <string name="snooze_min">%d min</string>
+    <string name="settings_category_alarm">Sveglia</string>
+    <string name="settings_category_customization">Personalizzazione</string>
+    <string name="settings_category_system">Sistema e dati</string>
+    <string name="settings_alarm_section_title">Suono e comportamento</string>
+    <string name="settings_nav_summary">Oriz: %1$d • Ang: %2$d • Vert: %3$d • Spess: %4$d dp</string>
+    <string name="settings_permissions_configured">Tutti i permessi attivi</string>
+    <string name="settings_permissions_missing">%d permesso/i da verificare</string>
+    <string name="select_ringtone_title">Seleziona suoneria sveglia</string>
+    <string name="dp_value">%d dp</string>
+    <string name="nav_margin_horizontal_label">Margine Orizzontale</string>
+    <string name="nav_corner_radius_label">Arrotondamento Angoli</string>
+    <string name="nav_padding_vertical_label">Margine Verticale</string>
+    <string name="nav_inner_thickness_label">Spessore Interno</string>
 
     <!-- Alarm Ring Screen & Notifications -->
     <string name="swipe_to_dismiss">SCORRI VERSO L\'ALTO PER SPEGNERE</string>
