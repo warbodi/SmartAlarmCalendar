@@ -3,8 +3,12 @@ name: Android Build & CI
 on:
   push:
     branches: [ "main", "master" ]
+    tags: [ "v*", "V*" ]
   pull_request:
     branches: [ "main", "master" ]
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -22,6 +26,7 @@ jobs:
           cache: gradle
 
       - name: Decode Release Keystore (if secrets configured)
+        id: signing
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -36,8 +41,10 @@ jobs:
           keyAlias=$KEY_ALIAS
           keyPassword=$KEY_PASSWORD
           EOF
+            echo "signed=true" >> "$GITHUB_OUTPUT"
             echo "Release signing configured from GitHub Secrets."
           else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
             echo "Keystore secrets not configured; building unsigned release APK."
           fi
 
@@ -47,11 +54,35 @@ jobs:
       - name: Build Release APK
         run: ./gradlew assembleRelease --stacktrace
 
-      - name: Upload Release APK
+      - name: Upload Release APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: app-release
           path: app/build/outputs/apk/release/
+
+      - name: Prepare Versioned APK for Release
+        if: startsWith(github.ref, 'refs/tags/')
+        id: release_apk
+        env:
+          IS_SIGNED: ${{ steps.signing.outputs.signed }}
+        run: |
+          if [ "$IS_SIGNED" != "true" ]; then
+            echo "::error::Missing signing secrets (KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD). Refusing to publish an unsigned APK."
+            exit 1
+          fi
+          VERSION="${GITHUB_REF_NAME#[vV]}"
+          DEST="app/build/outputs/apk/release/SmartAlarmCalendar-V${VERSION}.apk"
+          cp "app/build/outputs/apk/release/app-release.apk" "$DEST"
+          echo "apk_path=$DEST" >> "$GITHUB_OUTPUT"
+          echo "Prepared $DEST"
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: ${{ github.ref_name }}
+          files: ${{ steps.release_apk.outputs.apk_path }}
+          generate_release_notes: true
 
       - name: Clean up signing files
         if: always()
