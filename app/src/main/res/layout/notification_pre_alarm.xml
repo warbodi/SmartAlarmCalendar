@@ -14,7 +14,7 @@
         android:layout_width="38dp"
         android:layout_height="38dp"
         android:src="@mipmap/ic_launcher"
-        android:contentDescription="Icona Sveglia" />
+        android:contentDescription="@string/alarm_subtitle" />
 
     <LinearLayout
         android:layout_width="0dp"
@@ -28,8 +28,8 @@
             android:id="@+id/tv_notif_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Prossima sveglia: 17:03"
-            android:textColor="#FFFFFF"
+            android:text="@string/alarm_subtitle"
+            android:textColor="@color/notif_text_primary"
             android:textSize="15sp"
             android:textStyle="bold" />
 
@@ -38,8 +38,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:text="Sveglia"
-            android:textColor="#B0B0C0"
+            android:text="@string/alarm_subtitle"
+            android:textColor="@color/notif_text_secondary"
             android:textSize="13sp" />
     </LinearLayout>
 
@@ -47,7 +47,7 @@
         android:id="@+id/btn_notif_dismiss"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Disattiva"
+        android:text="@string/dismiss_action"
         android:textColor="#FFFFFF"
         android:textSize="13sp"
         android:textStyle="bold"

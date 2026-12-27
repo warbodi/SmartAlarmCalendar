@@ -18,9 +18,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.warbodi.smartalarmcalendar.R
 import com.warbodi.smartalarmcalendar.data.model.PresetAlarm
 
 @Composable
@@ -44,7 +46,11 @@ fun AlarmItemRow(
             .fillMaxWidth()
             .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier),
         colors = CardDefaults.cardColors(
-            containerColor = if (isInteractive) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
+            containerColor = if (isInteractive) {
+                MaterialTheme.colorScheme.surfaceVariant
+            } else {
+                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
+            }
         )
     ) {
         Row(
@@ -54,12 +60,16 @@ fun AlarmItemRow(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = alarm.formatTime(),
                     fontSize = 28.sp,
                     fontWeight = FontWeight.Bold,
-                    color = if (isInteractive) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                    color = if (isInteractive) {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                    }
                 )
                 if (displaySubtitle.isNotBlank()) {
                     Text(
@@ -82,7 +92,7 @@ fun AlarmItemRow(
                     IconButton(onClick = onDelete) {
                         Icon(
                             imageVector = Icons.Default.Delete,
-                            contentDescription = "Elimina sveglia",
+                            contentDescription = stringResource(R.string.delete_alarm),
                             tint = MaterialTheme.colorScheme.error
                         )
                     }

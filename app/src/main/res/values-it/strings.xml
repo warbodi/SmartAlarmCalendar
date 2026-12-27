@@ -100,7 +100,8 @@
     <string name="choose_ringtone_btn">Scegli Suoneria dalle Impostazioni</string>
     <string name="vibration_title">Vibrazione Sveglia</string>
     <string name="pre_alarm_title">Notifica Pre-Sveglia</string>
-    <string name="pre_alarm_subtitle">Avviso 1 ora prima dell\'orario</string>
+    <string name="pre_alarm_subtitle">Avviso %d min prima dell\'orario</string>
+    <string name="pre_alarm_lead_time_title">Anticipo avviso</string>
     <string name="snooze_duration_title">Durata Snooze</string>
     <string name="snooze_min">%d min</string>
     <string name="settings_category_alarm">Sveglia</string>
@@ -111,23 +112,68 @@
     <string name="settings_permissions_configured">Tutti i permessi attivi</string>
     <string name="settings_permissions_missing">%d permesso/i da verificare</string>
     <string name="select_ringtone_title">Seleziona suoneria sveglia</string>
+    <string name="preview_ringtone">Ascolta</string>
+    <string name="stop_preview">Stop</string>
+    <string name="battery_perm_btn">Disattiva ottimizzazione batteria</string>
+    <string name="battery_perm_granted">Ottimizzazione batteria disattivata</string>
     <string name="dp_value">%d dp</string>
     <string name="nav_margin_horizontal_label">Margine Orizzontale</string>
     <string name="nav_corner_radius_label">Arrotondamento Angoli</string>
     <string name="nav_padding_vertical_label">Margine Verticale</string>
     <string name="nav_inner_thickness_label">Spessore Interno</string>
 
+    <!-- Common Actions & Dialogs -->
+    <string name="cancel">Annulla</string>
+    <string name="confirm">Conferma</string>
+    <string name="back">Indietro</string>
+    <string name="color_selected">Selezionato</string>
+    <string name="select_alarm_time">Seleziona Orario Sveglia</string>
+    <string name="alarm_label_hint">Etichetta (opzionale)</string>
+    <string name="no_alarms_added">Nessuna sveglia aggiunta. Tocca \'Aggiungi Sveglia\' per iniziare.</string>
+    <string name="no_alarms_set">Nessuna sveglia impostata</string>
+    <string name="delete_preset_title">Eliminare il preset?</string>
+    <string name="delete_preset_message">\"%s\" e tutte le sue assegnazioni nel calendario verranno rimossi.</string>
+    <string name="delete_action">Elimina</string>
+    <string name="test_alarm_label">Sveglia di Test</string>
+    <string name="test_alarm_scheduled">Sveglia di test impostata alle %s</string>
+    <string name="test_alarm_cancelled">Sveglia di test annullata</string>
+    <string name="test_alarm_permission_needed">Abilita il permesso per le sveglie esatte per eseguire il test.</string>
+
+    <!-- Calendar Patterns -->
+    <string name="repeat_pattern_btn">Ripeti</string>
+    <string name="repeat_pattern_title">Assegna Schema</string>
+    <string name="pattern_mode_weekdays">Giorni settimana</string>
+    <string name="pattern_mode_rotation">Rotazione turni</string>
+    <string name="pattern_duration_days">Durata: %d giorni</string>
+    <string name="pattern_start_date">Dal %s</string>
+    <string name="pattern_choose_preset">Preset</string>
+    <string name="pattern_choose_days">Giorni della settimana</string>
+    <string name="pattern_rotation_sequence">Sequenza (tocca per aggiungere)</string>
+    <string name="pattern_rest_day">Riposo</string>
+    <string name="pattern_apply_btn">Applica</string>
+    <string name="pattern_applied">Schema applicato a %d giorni</string>
+    <string name="pattern_clear_seq">Svuota sequenza</string>
+    <string name="pattern_empty_seq">Aggiungi almeno un preset o un giorno di riposo</string>
+
     <!-- Alarm Ring Screen & Notifications -->
     <string name="swipe_to_dismiss">SCORRI VERSO L\'ALTO PER SPEGNERE</string>
+    <string name="snooze_button">Posticipa %d min</string>
     <string name="next_alarm_title">Prossima sveglia: %s</string>
+    <string name="alarm_ring_title">Sveglia: %s</string>
     <string name="alarm_subtitle">Sveglia</string>
     <string name="dismiss_action">Disattiva</string>
     <string name="alarm_scheduled_text">In programma. Tocca per disattivare.</string>
+    <string name="notif_channel_alarm_name">Sveglie Smart Alarm</string>
+    <string name="notif_channel_alarm_desc">Notifiche e schermate a tutto schermo per le sveglie</string>
+    <string name="notif_channel_pre_name">Notifica Pre-Sveglia</string>
+    <string name="notif_channel_pre_desc">Notifica per disattivare la prossima sveglia in anticipo</string>
 
     <!-- Widget -->
     <string name="widget_title">Sveglie Oggi e Domani</string>
     <string name="widget_empty">Nessuna sveglia per oggi e domani</string>
     <string name="widget_today_header">OGGI - %s</string>
     <string name="widget_tomorrow_header">DOMANI - %s</string>
+    <string name="widget_preset_color_desc">Colore Preset</string>
+    <string name="widget_toggle_desc">Attiva/Disattiva sveglia</string>
     <string name="refresh">Aggiorna</string>
 </resources>

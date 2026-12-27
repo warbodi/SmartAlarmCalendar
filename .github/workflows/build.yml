@@ -21,6 +21,26 @@ jobs:
           distribution: 'temurin'
           cache: gradle
 
+      - name: Decode Release Keystore (if secrets configured)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > app/release-key.jks
+            cat <<EOF > keystore.properties
+          storeFile=release-key.jks
+          storePassword=$KEYSTORE_PASSWORD
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PASSWORD
+          EOF
+            echo "Release signing configured from GitHub Secrets."
+          else
+            echo "Keystore secrets not configured; building unsigned release APK."
+          fi
+
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
@@ -32,3 +52,7 @@ jobs:
         with:
           name: app-release
           path: app/build/outputs/apk/release/
+
+      - name: Clean up signing files
+        if: always()
+        run: rm -f app/release-key.jks keystore.properties

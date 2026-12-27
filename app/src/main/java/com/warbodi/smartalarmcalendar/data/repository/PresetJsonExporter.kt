@@ -26,6 +26,7 @@ object PresetJsonExporter {
                 alarmObj.put("hour", alarm.hour)
                 alarmObj.put("minute", alarm.minute)
                 alarmObj.put("label", alarm.label)
+                alarmObj.put("isEnabled", alarm.isEnabled)
                 alarmsArray.put(alarmObj)
             }
             presetObj.put("alarms", alarmsArray)
@@ -61,12 +62,14 @@ object PresetJsonExporter {
                     val hour = alarmObj.optInt("hour", 7)
                     val minute = alarmObj.optInt("minute", 0)
                     val label = alarmObj.optString("label", "")
+                    val isEnabled = alarmObj.optBoolean("isEnabled", true)
 
                     alarmsList.add(
                         PresetAlarm(
                             hour = hour.coerceIn(0, 23),
                             minute = minute.coerceIn(0, 59),
-                            label = label
+                            label = label,
+                            isEnabled = isEnabled
                         )
                     )
                 }

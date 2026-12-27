@@ -36,8 +36,8 @@ class AlarmRepository(private val context: Context) {
                     .replace("Già suonata", "")
                     .trim()
 
-                if (cleanLabel != alarm.label || !alarm.isEnabled) {
-                    presetDao.updateAlarm(alarm.copy(label = cleanLabel, isEnabled = true))
+                if (cleanLabel != alarm.label) {
+                    presetDao.updateAlarm(alarm.copy(label = cleanLabel))
                 }
             }
         }
@@ -71,8 +71,7 @@ class AlarmRepository(private val context: Context) {
         val updatedAlarms = alarms.map {
             it.copy(
                 presetId = presetId,
-                label = it.label.replace("(Già suonata)", "").replace("Già suonata", "").trim(),
-                isEnabled = true
+                label = it.label.replace("(Già suonata)", "").replace("Già suonata", "").trim()
             )
         }
         presetDao.insertAlarms(updatedAlarms)
@@ -126,6 +125,33 @@ class AlarmRepository(private val context: Context) {
             newPreset.alarms.forEach { alarm ->
                 if (alarm.isEnabled) {
                     AlarmScheduler.scheduleAlarmForDate(context, dateStr, alarm, newPreset.preset.colorHex)
+                }
+            }
+        }
+
+        AlarmScheduler.scheduleNextUpcomingPreAlarm(context)
+        SmartAlarmWidgetProvider.updateAllWidgets(context)
+    }
+
+    suspend fun applyPatternAssignments(assignments: List<Pair<String, Long?>>) {
+        val presetsById = presetDao.getAllPresetsWithAlarmsSync().associateBy { it.preset.id }
+
+        for ((dateStr, presetId) in assignments) {
+            val existing = calendarDao.getAssignmentsForDateSync(dateStr)
+            for (old in existing) {
+                presetsById[old.presetId]?.alarms?.forEach { alarm ->
+                    AlarmScheduler.cancelAlarmForDate(context, dateStr, alarm.id)
+                }
+            }
+            calendarDao.deleteAssignmentsForDate(dateStr)
+
+            if (presetId != null) {
+                val newPreset = presetsById[presetId] ?: continue
+                calendarDao.insertAssignment(CalendarAssignment(dateString = dateStr, presetId = presetId))
+                newPreset.alarms.forEach { alarm ->
+                    if (alarm.isEnabled) {
+                        AlarmScheduler.scheduleAlarmForDate(context, dateStr, alarm, newPreset.preset.colorHex)
+                    }
                 }
             }
         }

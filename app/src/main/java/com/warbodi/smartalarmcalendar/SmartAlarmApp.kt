@@ -14,33 +14,50 @@ class SmartAlarmApp : Application() {
     override fun onCreate() {
         super.onCreate()
         com.google.android.material.color.DynamicColors.applyToActivitiesIfAvailable(this)
-        createNotificationChannel()
+        createNotificationChannels()
     }
 
-    private fun createNotificationChannel() {
+    private fun createNotificationChannels() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
             val soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+                ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
             val audioAttributes = AudioAttributes.Builder()
                 .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                 .setUsage(AudioAttributes.USAGE_ALARM)
                 .build()
 
-            val channel = NotificationChannel(
+            val alarmChannel = NotificationChannel(
                 CHANNEL_ID,
-                "Sveglie Smart Alarm",
+                getString(R.string.notif_channel_alarm_name),
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = "Notifiche e schermate a tutto schermo per le sveglie"
+                description = getString(R.string.notif_channel_alarm_desc)
                 setSound(soundUri, audioAttributes)
                 enableVibration(true)
+                vibrationPattern = longArrayOf(0, 500, 500, 500)
                 lockscreenVisibility = Notification.VISIBILITY_PUBLIC
             }
-            val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            notificationManager.createNotificationChannel(channel)
+            notificationManager.createNotificationChannel(alarmChannel)
+
+            val preAlarmChannel = NotificationChannel(
+                PRE_ALARM_CHANNEL_ID,
+                getString(R.string.notif_channel_pre_name),
+                NotificationManager.IMPORTANCE_DEFAULT
+            ).apply {
+                description = getString(R.string.notif_channel_pre_desc)
+                setSound(null, null)
+                enableVibration(false)
+                vibrationPattern = longArrayOf(0L)
+                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+            }
+            notificationManager.createNotificationChannel(preAlarmChannel)
         }
     }
 
     companion object {
-        const val CHANNEL_ID = "smart_alarm_channel_v3"
+        const val CHANNEL_ID = "smart_alarm_channel_v7"
+        const val PRE_ALARM_CHANNEL_ID = "smart_alarm_pre_v5"
     }
 }

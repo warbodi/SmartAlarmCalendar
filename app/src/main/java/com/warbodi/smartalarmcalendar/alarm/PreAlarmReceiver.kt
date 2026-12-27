@@ -11,6 +11,7 @@ import android.os.Build
 import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import com.warbodi.smartalarmcalendar.R
+import com.warbodi.smartalarmcalendar.SmartAlarmApp
 
 class PreAlarmReceiver : BroadcastReceiver() {
 
@@ -41,15 +42,13 @@ class PreAlarmReceiver : BroadcastReceiver() {
             val notificationManager =
                 context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
-            val channelId = "smart_alarm_pre_v5"
-
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 val channel = NotificationChannel(
-                    channelId,
-                    "Notifica Disattiva Sveglia",
+                    SmartAlarmApp.PRE_ALARM_CHANNEL_ID,
+                    context.getString(R.string.notif_channel_pre_name),
                     NotificationManager.IMPORTANCE_DEFAULT
                 ).apply {
-                    description = "Notifica per disattivare la sveglia in anticipo"
+                    description = context.getString(R.string.notif_channel_pre_desc)
                     setSound(null, null)
                     enableVibration(false)
                     vibrationPattern = longArrayOf(0L)
@@ -66,17 +65,18 @@ class PreAlarmReceiver : BroadcastReceiver() {
 
             val dismissPendingIntent = PendingIntent.getBroadcast(
                 context,
-                (dateString.hashCode() * 37 + alarmId.hashCode()).toInt(),
+                (dateString.hashCode() * 37 + alarmId.hashCode()),
                 dismissIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
 
             val rv = RemoteViews(context.packageName, R.layout.notification_pre_alarm)
-            rv.setTextViewText(R.id.tv_notif_title, "Prossima sveglia: $time")
-            rv.setTextViewText(R.id.tv_notif_subtitle, "Sveglia")
+            rv.setTextViewText(R.id.tv_notif_title, context.getString(R.string.next_alarm_title, time))
+            rv.setTextViewText(R.id.tv_notif_subtitle, context.getString(R.string.alarm_subtitle))
+            rv.setTextViewText(R.id.btn_notif_dismiss, context.getString(R.string.dismiss_action))
             rv.setOnClickPendingIntent(R.id.btn_notif_dismiss, dismissPendingIntent)
 
-            val notification = NotificationCompat.Builder(context, channelId)
+            val notification = NotificationCompat.Builder(context, SmartAlarmApp.PRE_ALARM_CHANNEL_ID)
                 .setSmallIcon(R.mipmap.ic_launcher)
                 .setCustomContentView(rv)
                 .setCustomHeadsUpContentView(rv)

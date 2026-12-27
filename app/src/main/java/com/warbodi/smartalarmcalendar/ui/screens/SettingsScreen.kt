@@ -3,9 +3,12 @@ package com.warbodi.smartalarmcalendar.ui.screens
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.media.AudioAttributes
+import android.media.Ringtone
 import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
+import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -39,6 +42,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Message
 import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.FileDownload
@@ -49,8 +53,10 @@ import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Snooze
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.material.icons.filled.ViewStream
 import androidx.compose.material3.Card
@@ -95,6 +101,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.warbodi.smartalarmcalendar.R
 import com.warbodi.smartalarmcalendar.alarm.AlarmScheduler
 import com.warbodi.smartalarmcalendar.alarm.XiaomiPermissionHelper
+import com.warbodi.smartalarmcalendar.ui.LocalFloatingNavBarPadding
 
 @Composable
 fun SettingsScreen(
@@ -137,16 +144,44 @@ fun SettingsScreen(
     var innerThickness by remember { mutableIntStateOf(prefs.getInt("nav_bar_inner_thickness", 2)) }
     val defaultMsg = stringResource(R.string.default_alarm_msg)
     var alarmMessage by remember { mutableStateOf(prefs.getString("alarm_custom_message", defaultMsg) ?: defaultMsg) }
+    val bottomPadding = LocalFloatingNavBarPadding.current
     var ringtoneUri by remember { mutableStateOf(prefs.getString("alarm_ringtone_uri", "") ?: "") }
     var ringtoneName by remember { mutableStateOf(getAudioTitle(context, ringtoneUri)) }
     var enablePreAlarm by remember { mutableStateOf(prefs.getBoolean("enable_pre_alarm", true)) }
+    var preAlarmLeadMinutes by remember {
+        mutableIntStateOf(
+            prefs.getInt(
+                AlarmScheduler.PRE_ALARM_LEAD_MINUTES_KEY,
+                AlarmScheduler.DEFAULT_PRE_ALARM_LEAD_MINUTES
+            )
+        )
+    }
     var enableVibration by remember { mutableStateOf(prefs.getBoolean("enable_vibration", true)) }
     var snoozeMinutes by remember { mutableIntStateOf(prefs.getInt("snooze_minutes", 10)) }
+
+    var previewRingtone by remember { mutableStateOf<Ringtone?>(null) }
+    var isPreviewPlaying by remember { mutableStateOf(false) }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            try {
+                previewRingtone?.stop()
+            } catch (_: Exception) {
+            }
+            previewRingtone = null
+            isPreviewPlaying = false
+        }
+    }
 
     var canDrawOverlays by remember { mutableStateOf(isPreview || Settings.canDrawOverlays(context)) }
     var canScheduleExact by remember {
         mutableStateOf(
             if (isPreview) true else canScheduleExactAlarmsSafely(context)
+        )
+    }
+    var isIgnoringBattery by remember {
+        mutableStateOf(
+            if (isPreview) true else isIgnoringBatteryOptimizationsSafely(context)
         )
     }
 
@@ -157,6 +192,7 @@ fun SettingsScreen(
                 if (event == Lifecycle.Event.ON_RESUME) {
                     canDrawOverlays = Settings.canDrawOverlays(context)
                     canScheduleExact = canScheduleExactAlarmsSafely(context)
+                    isIgnoringBattery = isIgnoringBatteryOptimizationsSafely(context)
                 }
             }
             lifecycleOwner.lifecycle.addObserver(observer)
@@ -212,7 +248,10 @@ fun SettingsScreen(
     val currentLanguageLabel = languageOptions.firstOrNull { it.first == appLanguage }?.second
         ?: stringResource(R.string.lang_system)
 
-    val missingPermissionsCount = (if (!canDrawOverlays) 1 else 0) + (if (!canScheduleExact) 1 else 0)
+    val missingPermissionsCount =
+        (if (!canDrawOverlays) 1 else 0) +
+            (if (!canScheduleExact) 1 else 0) +
+            (if (!isIgnoringBattery) 1 else 0)
     val permissionsSummary = if (missingPermissionsCount == 0) {
         stringResource(R.string.settings_permissions_configured)
     } else {
@@ -270,20 +309,79 @@ fun SettingsScreen(
                     }
                 }
                 Spacer(modifier = Modifier.height(10.dp))
-                OutlinedButton(
-                    onClick = {
-                        val intent = Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
-                            putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALARM)
-                            putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, ringtonePickerTitle)
-                            if (ringtoneUri.isNotBlank()) {
-                                putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, ringtoneUri.toUri())
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = {
+                            try {
+                                previewRingtone?.stop()
+                            } catch (_: Exception) {
+                            }
+                            previewRingtone = null
+                            isPreviewPlaying = false
+                            val intent = Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
+                                putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALARM)
+                                putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, ringtonePickerTitle)
+                                if (ringtoneUri.isNotBlank()) {
+                                    putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, ringtoneUri.toUri())
+                                }
+                            }
+                            ringtonePickerLauncher.launch(intent)
+                        },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.choose_ringtone_btn),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+
+                    OutlinedButton(
+                        onClick = {
+                            if (isPreviewPlaying) {
+                                try {
+                                    previewRingtone?.stop()
+                                } catch (_: Exception) {
+                                }
+                                previewRingtone = null
+                                isPreviewPlaying = false
+                            } else {
+                                try {
+                                    val uri = if (ringtoneUri.isNotBlank()) {
+                                        ringtoneUri.toUri()
+                                    } else {
+                                        RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+                                            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+                                    }
+                                    val r = RingtoneManager.getRingtone(context, uri)
+                                    r?.audioAttributes = AudioAttributes.Builder()
+                                        .setUsage(AudioAttributes.USAGE_ALARM)
+                                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                                        .build()
+                                    r?.play()
+                                    previewRingtone = r
+                                    isPreviewPlaying = true
+                                } catch (_: Exception) {
+                                    isPreviewPlaying = false
+                                }
                             }
                         }
-                        ringtonePickerLauncher.launch(intent)
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(stringResource(R.string.choose_ringtone_btn))
+                    ) {
+                        Icon(
+                            imageVector = if (isPreviewPlaying) Icons.Default.Stop else Icons.Default.PlayArrow,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = stringResource(
+                                if (isPreviewPlaying) R.string.stop_preview else R.string.preview_ringtone
+                            )
+                        )
+                    }
                 }
             }
 
@@ -337,13 +435,70 @@ fun SettingsScreen(
             SettingsSwitchRow(
                 icon = Icons.Default.NotificationsActive,
                 title = stringResource(R.string.pre_alarm_title),
-                subtitle = stringResource(R.string.pre_alarm_subtitle),
+                subtitle = stringResource(R.string.pre_alarm_subtitle, preAlarmLeadMinutes),
                 checked = enablePreAlarm,
                 onCheckedChange = {
                     enablePreAlarm = it
                     prefs.edit { putBoolean("enable_pre_alarm", it) }
                 }
             )
+
+            AnimatedVisibility(visible = enablePreAlarm) {
+                Column(modifier = Modifier.padding(top = 10.dp)) {
+                    Text(
+                        text = stringResource(R.string.pre_alarm_lead_time_title),
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        listOf(15, 30, 60).forEach { min ->
+                            val isSelected = preAlarmLeadMinutes == min
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = if (isSelected) {
+                                    MaterialTheme.colorScheme.primaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.surface.copy(alpha = 0.6f)
+                                },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .clickable(role = Role.RadioButton) {
+                                        preAlarmLeadMinutes = min
+                                        prefs.edit { putInt(AlarmScheduler.PRE_ALARM_LEAD_MINUTES_KEY, min) }
+                                    }
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.Center,
+                                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
+                                ) {
+                                    RadioButton(
+                                        selected = isSelected,
+                                        onClick = null
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text(
+                                        text = stringResource(R.string.snooze_min, min),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                                        color = if (isSelected) {
+                                            MaterialTheme.colorScheme.onPrimaryContainer
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurface
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
 
             SettingsDivider()
 
@@ -661,10 +816,30 @@ fun SettingsScreen(
                         Text(stringResource(R.string.exact_alarm_perm_btn))
                     }
                 }
+
+                OutlinedButton(
+                    onClick = {
+                        context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                    },
+                    enabled = !isIgnoringBattery,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.BatteryChargingFull,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        stringResource(
+                            if (isIgnoringBattery) R.string.battery_perm_granted else R.string.battery_perm_btn
+                        )
+                    )
+                }
             }
         }
 
-        Spacer(modifier = Modifier.height(140.dp))
+        Spacer(modifier = Modifier.height(bottomPadding))
     }
 }
 
@@ -886,6 +1061,15 @@ private fun canScheduleExactAlarmsSafely(context: Context): Boolean {
     return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         AlarmScheduler.canScheduleExactAlarms(context)
     } else {
+        true
+    }
+}
+
+private fun isIgnoringBatteryOptimizationsSafely(context: Context): Boolean {
+    return try {
+        val pm = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
+        pm?.isIgnoringBatteryOptimizations(context.packageName) ?: true
+    } catch (_: Exception) {
         true
     }
 }

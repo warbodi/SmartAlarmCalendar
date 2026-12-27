@@ -1,12 +1,15 @@
 package com.warbodi.smartalarmcalendar.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -36,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.warbodi.smartalarmcalendar.R
 import com.warbodi.smartalarmcalendar.data.model.Preset
@@ -70,28 +74,21 @@ fun EditPresetScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (editingPreset == null) stringResource(R.string.new_preset_title_screen) else stringResource(R.string.edit_preset_title)) },
+                title = {
+                    Text(
+                        if (editingPreset == null) {
+                            stringResource(R.string.new_preset_title_screen)
+                        } else {
+                            stringResource(R.string.edit_preset_title)
+                        }
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                },
-                actions = {
-                    IconButton(
-                        onClick = {
-                            if (name.isNotBlank()) {
-                                val preset = Preset(
-                                    id = editingPreset?.preset?.id ?: 0L,
-                                    name = name,
-                                    colorHex = selectedColorHex,
-                                    description = description
-                                )
-                                onSave(preset, alarms)
-                            }
-                        },
-                        enabled = name.isNotBlank()
-                    ) {
-                        Icon(Icons.Default.Save, contentDescription = "Save")
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.back)
+                        )
                     }
                 }
             )
@@ -101,6 +98,8 @@ fun EditPresetScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
+                .navigationBarsPadding()
+                .imePadding()
                 .padding(16.dp)
         ) {
             OutlinedTextField(
@@ -161,12 +160,19 @@ fun EditPresetScreen(
             Spacer(modifier = Modifier.height(8.dp))
 
             if (alarms.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.alarms_in_preset),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(vertical = 16.dp)
-                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = stringResource(R.string.no_alarms_added),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
+                }
             } else {
                 LazyColumn(
                     modifier = Modifier.weight(1f),
@@ -178,6 +184,9 @@ fun EditPresetScreen(
                             onClick = {
                                 editingAlarmIndex = index
                                 showTimePicker = true
+                            },
+                            onToggle = { isChecked ->
+                                alarms[index] = alarm.copy(isEnabled = isChecked)
                             },
                             onDelete = {
                                 alarms.removeAt(index)
@@ -194,9 +203,9 @@ fun EditPresetScreen(
                     if (name.isNotBlank()) {
                         val preset = Preset(
                             id = editingPreset?.preset?.id ?: 0L,
-                            name = name,
+                            name = name.trim(),
                             colorHex = selectedColorHex,
-                            description = description
+                            description = description.trim()
                         )
                         onSave(preset, alarms)
                     }
@@ -212,20 +221,29 @@ fun EditPresetScreen(
     }
 
     if (showTimePicker) {
-        val initialHour = if (editingAlarmIndex in alarms.indices) alarms[editingAlarmIndex].hour else 7
-        val initialMinute = if (editingAlarmIndex in alarms.indices) alarms[editingAlarmIndex].minute else 0
-
+        val current = alarms.getOrNull(editingAlarmIndex)
         TimePickerDialog(
-            initialHour = initialHour,
-            initialMinute = initialMinute,
+            initialHour = current?.hour ?: 7,
+            initialMinute = current?.minute ?: 0,
+            initialLabel = current?.label ?: "",
             onDismiss = { showTimePicker = false },
-            onTimeSelected = { hour, minute ->
+            onTimeSelected = { hour, minute, label ->
                 showTimePicker = false
                 if (editingAlarmIndex in alarms.indices) {
-                    val current = alarms[editingAlarmIndex]
-                    alarms[editingAlarmIndex] = current.copy(hour = hour, minute = minute)
+                    val existing = alarms[editingAlarmIndex]
+                    alarms[editingAlarmIndex] = existing.copy(
+                        hour = hour,
+                        minute = minute,
+                        label = label
+                    )
                 } else {
-                    alarms.add(PresetAlarm(hour = hour, minute = minute))
+                    alarms.add(
+                        PresetAlarm(
+                            hour = hour,
+                            minute = minute,
+                            label = label
+                        )
+                    )
                 }
                 alarms.sortBy { it.hour * 60 + it.minute }
             }

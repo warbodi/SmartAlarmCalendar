@@ -49,6 +49,8 @@ class SmartAlarmWidgetProvider : AppWidgetProvider() {
                 appIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
+            rv.setOnClickPendingIntent(R.id.widget_header, appPendingIntent)
+            rv.setOnClickPendingIntent(R.id.widget_empty_view, appPendingIntent)
 
             // Intent for ListView RemoteViewsService
             val serviceIntent = Intent(context, WidgetViewsService::class.java).apply {

@@ -1,7 +1,6 @@
 package com.warbodi.smartalarmcalendar.ui.screens
 
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
@@ -22,15 +21,20 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Alarm
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,14 +47,25 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.warbodi.smartalarmcalendar.R
 import com.warbodi.smartalarmcalendar.alarm.AlarmScheduler
 import com.warbodi.smartalarmcalendar.alarm.XiaomiPermissionHelper
 import com.warbodi.smartalarmcalendar.data.model.PresetAlarm
 import com.warbodi.smartalarmcalendar.data.model.PresetWithAlarms
+import com.warbodi.smartalarmcalendar.ui.LocalFloatingNavBarPadding
 import com.warbodi.smartalarmcalendar.ui.components.AlarmItemRow
 import com.warbodi.smartalarmcalendar.ui.components.PresetCard
+import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.seconds
+import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -61,10 +76,23 @@ fun TodayScreen(
     dismissedEarlySet: Set<String>,
     onToggleAlarm: (LocalDate, PresetAlarm, Boolean) -> Unit,
     onNavigateToCalendar: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    scheduledTestAlarmMillis: Long? = null,
+    onCancelTestAlarm: () -> Unit = {}
 ) {
     val context = LocalContext.current
-    val today = LocalDate.now()
+    val bottomPadding = LocalFloatingNavBarPadding.current
+
+    // Keep "now" updated every 30s and on resume so "Already rung" stays accurate
+    var now by remember { mutableStateOf(LocalDateTime.now()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(30.seconds)
+            now = LocalDateTime.now()
+        }
+    }
+
+    val today = now.toLocalDate()
     val todayStr = today.format(DateTimeFormatter.ISO_LOCAL_DATE)
     val todayPresetIds = assignmentsMap[todayStr] ?: emptyList()
     val todayPresets = presetsList.filter { it.preset.id in todayPresetIds }
@@ -77,12 +105,17 @@ fun TodayScreen(
         )
     }
 
-    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
-    androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
-        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
-            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                now = LocalDateTime.now()
                 canDrawOverlays = Settings.canDrawOverlays(context)
-                canScheduleExact = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) AlarmScheduler.canScheduleExactAlarms(context) else true
+                canScheduleExact = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    AlarmScheduler.canScheduleExactAlarms(context)
+                } else {
+                    true
+                }
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -104,14 +137,60 @@ fun TodayScreen(
         )
 
         Text(
-            text = today.format(DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", Locale.getDefault())).replaceFirstChar { it.uppercase() },
+            text = today.format(DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", Locale.getDefault()))
+                .replaceFirstChar { it.uppercase() },
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.primary
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Permission Card: ONLY shown if Settings.canDrawOverlays is FALSE
+        if (scheduledTestAlarmMillis != null) {
+            val testTimeText = remember(scheduledTestAlarmMillis) {
+                Instant.ofEpochMilli(scheduledTestAlarmMillis)
+                    .atZone(ZoneId.systemDefault())
+                    .toLocalTime()
+                    .format(DateTimeFormatter.ofPattern("HH:mm:ss"))
+            }
+            Card(
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer
+                ),
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 12.dp)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.PlayCircle,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSecondaryContainer
+                    )
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Text(
+                        text = stringResource(R.string.test_alarm_scheduled, testTimeText),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier.weight(1f)
+                    )
+                    IconButton(onClick = onCancelTestAlarm) {
+                        Icon(
+                            imageVector = Icons.Default.Close,
+                            contentDescription = stringResource(R.string.cancel),
+                            tint = MaterialTheme.colorScheme.onSecondaryContainer
+                        )
+                    }
+                }
+            }
+        }
+
         if (!canDrawOverlays) {
             Card(
                 colors = CardDefaults.cardColors(
@@ -130,10 +209,11 @@ fun TodayScreen(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = if (XiaomiPermissionHelper.isXiaomiDevice())
+                            text = if (XiaomiPermissionHelper.isXiaomiDevice()) {
                                 stringResource(R.string.xiaomi_perm_desc)
-                            else
-                                stringResource(R.string.overlay_perm_desc),
+                            } else {
+                                stringResource(R.string.overlay_perm_desc)
+                            },
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onTertiaryContainer
@@ -147,7 +227,7 @@ fun TodayScreen(
                             } else {
                                 val intent = Intent(
                                     Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                                    Uri.parse("package:${context.packageName}")
+                                    "package:${context.packageName}".toUri()
                                 )
                                 context.startActivity(intent)
                             }
@@ -281,12 +361,11 @@ fun TodayScreen(
                 val alreadyRungLabel = stringResource(R.string.already_rung)
                 val dismissedEarlyLabel = stringResource(R.string.dismissed_early)
 
-                val now = remember { java.time.LocalDateTime.now() }
                 val displayAlarmStates = remember(todayAlarms, todayStr, dismissedEarlySet, now) {
                     todayAlarms.map { alarm ->
                         val key = "${todayStr}_${alarm.id}"
                         val isDismissed = dismissedEarlySet.contains(key)
-                        val alarmDateTime = java.time.LocalDateTime.of(today, java.time.LocalTime.of(alarm.hour, alarm.minute))
+                        val alarmDateTime = LocalDateTime.of(today, LocalTime.of(alarm.hour, alarm.minute))
                         val isPassed = alarmDateTime.isBefore(now)
 
                         when {
@@ -313,10 +392,13 @@ fun TodayScreen(
                 }
 
                 LazyColumn(
-                    contentPadding = PaddingValues(bottom = 140.dp),
+                    contentPadding = PaddingValues(bottom = bottomPadding),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items(displayAlarmStates) { state ->
+                    items(
+                        items = displayAlarmStates,
+                        key = { it.alarm.id }
+                    ) { state ->
                         AlarmItemRow(
                             alarm = state.alarm.copy(isEnabled = state.isEffectiveEnabled),
                             statusLabel = state.statusLabel,
@@ -329,14 +411,5 @@ fun TodayScreen(
                 }
             }
         }
-    }
-}
-
-@Composable
-fun rememberCanScheduleExact(context: android.content.Context): Boolean {
-    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        AlarmScheduler.canScheduleExactAlarms(context)
-    } else {
-        true
     }
 }

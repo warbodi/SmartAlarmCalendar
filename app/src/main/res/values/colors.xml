@@ -14,4 +14,8 @@
     <color name="widget_text_primary">#111111</color>
     <color name="widget_text_secondary">#666666</color>
     <color name="widget_header_bg">#E0E0E0</color>
+
+    <!-- Notification Adaptive Colors (Light Mode) -->
+    <color name="notif_text_primary">#111111</color>
+    <color name="notif_text_secondary">#555555</color>
 </resources>

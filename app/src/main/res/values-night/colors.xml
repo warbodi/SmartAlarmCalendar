@@ -6,4 +6,8 @@
     <color name="widget_text_primary">#FFFFFF</color>
     <color name="widget_text_secondary">#B0B0C0</color>
     <color name="widget_header_bg">#2C2C40</color>
+
+    <!-- Notification Adaptive Colors (Dark Mode) -->
+    <color name="notif_text_primary">#FFFFFF</color>
+    <color name="notif_text_secondary">#B0B0C0</color>
 </resources>

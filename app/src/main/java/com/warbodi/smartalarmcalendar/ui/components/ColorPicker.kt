@@ -19,7 +19,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.warbodi.smartalarmcalendar.R
 
 val presetColors = listOf(
     "#E53935", // Red
@@ -35,7 +37,7 @@ val presetColors = listOf(
 fun parseHexColor(hex: String): Color {
     return try {
         Color(android.graphics.Color.parseColor(hex))
-    } catch (e: Exception) {
+    } catch (_: Exception) {
         Color(0xFF3F51B5)
     }
 }
@@ -77,7 +79,7 @@ fun ColorPickerRow(
                 if (isSelected) {
                     Icon(
                         imageVector = Icons.Default.Check,
-                        contentDescription = "Selezionato",
+                        contentDescription = stringResource(R.string.color_selected),
                         tint = Color.White,
                         modifier = Modifier.size(20.dp)
                     )

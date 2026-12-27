@@ -40,6 +40,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         )
 
     val dismissedEarlySet: StateFlow<Set<String>> = com.warbodi.smartalarmcalendar.alarm.AlarmScheduler.dismissedEarlySet
+    val scheduledTestAlarmMillis: StateFlow<Long?> = com.warbodi.smartalarmcalendar.alarm.AlarmScheduler.scheduledTestAlarmMillis
 
     private val _selectedDate = MutableStateFlow(LocalDate.now())
     val selectedDate: StateFlow<LocalDate> = _selectedDate.asStateFlow()
@@ -124,6 +125,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun applyPatternAssignments(assignments: List<Pair<LocalDate, Long?>>) {
+        viewModelScope.launch {
+            val mapped = assignments.map { (date, presetId) ->
+                date.format(DateTimeFormatter.ISO_LOCAL_DATE) to presetId
+            }
+            repository.applyPatternAssignments(mapped)
+        }
+    }
+
     fun removePresetFromDate(date: LocalDate, presetId: Long) {
         viewModelScope.launch {
             val dateStr = date.format(DateTimeFormatter.ISO_LOCAL_DATE)
@@ -158,39 +168,33 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun createAndAssignTestPreset() {
-        viewModelScope.launch {
-            val palette = listOf(
-                "#1E88E5", // Blue
-                "#43A047", // Green
-                "#FB8C00", // Orange
-                "#8E24AA", // Purple
-                "#00ACC1", // Cyan
-                "#D81B60", // Pink
-                "#5E35B1", // Deep Purple
-                "#E53935"  // Red
-            )
-            val existingTest = presetsWithAlarms.value.find { it.preset.name == "Test" }
-            val currentColor = existingTest?.preset?.colorHex ?: ""
-            val availableColors = palette.filter { it != currentColor }
-            val randomColor = availableColors.random()
-
-            val testTime = java.time.LocalTime.now().plusMinutes(1)
-            val testPreset = Preset(
-                id = existingTest?.preset?.id ?: 0L,
-                name = "Test",
-                colorHex = randomColor,
-                description = "Preset di test (+1 minuto da adesso)"
-            )
-            val testAlarm = PresetAlarm(
-                presetId = testPreset.id,
-                hour = testTime.hour,
-                minute = testTime.minute
-            )
-            val presetId = repository.savePresetWithAlarms(testPreset, listOf(testAlarm))
-            val todayStr = LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE)
-            repository.assignPresetToDate(todayStr, presetId)
+    fun triggerTemporaryTestAlarm(context: Context): Boolean {
+        val scheduledTime = com.warbodi.smartalarmcalendar.alarm.AlarmScheduler.scheduleTestAlarm(context)
+        return if (scheduledTime != null) {
+            val formatted = scheduledTime.format(DateTimeFormatter.ofPattern("HH:mm:ss"))
+            android.widget.Toast.makeText(
+                context,
+                context.getString(com.warbodi.smartalarmcalendar.R.string.test_alarm_scheduled, formatted),
+                android.widget.Toast.LENGTH_LONG
+            ).show()
+            true
+        } else {
+            android.widget.Toast.makeText(
+                context,
+                context.getString(com.warbodi.smartalarmcalendar.R.string.test_alarm_permission_needed),
+                android.widget.Toast.LENGTH_LONG
+            ).show()
+            false
         }
+    }
+
+    fun cancelTemporaryTestAlarm(context: Context) {
+        com.warbodi.smartalarmcalendar.alarm.AlarmScheduler.cancelTestAlarm(context)
+        android.widget.Toast.makeText(
+            context,
+            context.getString(com.warbodi.smartalarmcalendar.R.string.test_alarm_cancelled),
+            android.widget.Toast.LENGTH_SHORT
+        ).show()
     }
 
     fun exportPresets(context: Context, uri: Uri) {
