@@ -5,14 +5,19 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.warbodi.smartalarmcalendar.ui.MainScreen
+import com.warbodi.smartalarmcalendar.ui.components.StartupSplashOverlay
 import com.warbodi.smartalarmcalendar.ui.theme.SmartAlarmCalendarTheme
 import com.warbodi.smartalarmcalendar.ui.viewmodel.MainViewModel
 
@@ -21,17 +26,28 @@ class MainActivity : AppCompatActivity() {
     private val viewModel: MainViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen()
+        val splashScreen = installSplashScreen()
+        splashScreen.setOnExitAnimationListener { splashViewProvider ->
+            splashViewProvider.remove()
+        }
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             val themeMode by viewModel.appThemeMode.collectAsState()
+            var showStartupAnimation by rememberSaveable { mutableStateOf(true) }
+
             SmartAlarmCalendarTheme(themeMode = themeMode) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    MainScreen(viewModel = viewModel)
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        MainScreen(viewModel = viewModel)
+                        StartupSplashOverlay(
+                            visible = showStartupAnimation,
+                            onFinished = { showStartupAnimation = false }
+                        )
+                    }
                 }
             }
         }

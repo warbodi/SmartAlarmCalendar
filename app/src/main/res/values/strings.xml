@@ -66,13 +66,14 @@
     <string name="nav_corner_radius">Corner Radius: %d dp</string>
     <string name="nav_padding_vertical">Vertical Margin: %d dp</string>
     <string name="nav_inner_thickness">Bar Thickness: %d dp</string>
-    <string name="export_import_title">Backup &amp; Import Presets</string>
-    <string name="export_import_subtitle">Save or load your alarm presets as a JSON file</string>
+    <string name="export_import_title">Backup &amp; Restore</string>
+    <string name="export_import_subtitle">Save or load presets and scheduled alarms from today onward as JSON</string>
     <string name="export_btn">Export</string>
     <string name="import_btn">Import</string>
-    <string name="export_success">Presets exported successfully!</string>
+    <string name="export_success">Backup exported successfully!</string>
     <string name="export_failed">Export failed. Please try again.</string>
     <string name="import_success">%d presets imported successfully!</string>
+    <string name="import_backup_success">%1$d presets and %2$d scheduled days imported!</string>
     <string name="import_failed">Import failed. Invalid JSON format.</string>
     <string name="permissions_title">Permissions &amp; Lock Screen</string>
     <string name="overlay_perm_btn">Configure Overlay / Lock Screen Permissions</string>
@@ -97,7 +98,7 @@
     <string name="ringtone_title">Alarm Ringtone</string>
     <string name="selected_ringtone">Selected ringtone: %s</string>
     <string name="default_ringtone">Default Ringtone</string>
-    <string name="choose_ringtone_btn">Choose Ringtone in Settings</string>
+    <string name="choose_ringtone_btn">Choose Ringtone</string>
     <string name="vibration_title">Alarm Vibration</string>
     <string name="pre_alarm_title">Pre-Alarm Notification</string>
     <string name="pre_alarm_subtitle">Alert %d min before scheduled time</string>

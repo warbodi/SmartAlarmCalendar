@@ -200,15 +200,30 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun exportPresets(context: Context, uri: Uri) {
         viewModelScope.launch {
             try {
+                val today = LocalDate.now()
+                val todayStr = today.format(DateTimeFormatter.ISO_LOCAL_DATE)
                 val presets = repository.getAllPresetsWithAlarmsSync()
-                val jsonText = com.warbodi.smartalarmcalendar.data.repository.PresetJsonExporter.exportToJson(presets)
+                val assignments = repository.getAssignmentsFromDateSync(todayStr)
+                val jsonText = com.warbodi.smartalarmcalendar.data.repository.PresetJsonExporter.exportToJson(
+                    presets = presets,
+                    assignments = assignments,
+                    fromDate = today
+                )
                 context.contentResolver.openOutputStream(uri)?.use { os ->
                     os.write(jsonText.toByteArray(Charsets.UTF_8))
                 }
-                android.widget.Toast.makeText(context, context.getString(com.warbodi.smartalarmcalendar.R.string.export_success), android.widget.Toast.LENGTH_SHORT).show()
+                android.widget.Toast.makeText(
+                    context,
+                    context.getString(com.warbodi.smartalarmcalendar.R.string.export_success),
+                    android.widget.Toast.LENGTH_SHORT
+                ).show()
             } catch (e: Exception) {
                 e.printStackTrace()
-                android.widget.Toast.makeText(context, context.getString(com.warbodi.smartalarmcalendar.R.string.export_failed), android.widget.Toast.LENGTH_SHORT).show()
+                android.widget.Toast.makeText(
+                    context,
+                    context.getString(com.warbodi.smartalarmcalendar.R.string.export_failed),
+                    android.widget.Toast.LENGTH_SHORT
+                ).show()
             }
         }
     }
@@ -221,19 +236,33 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 } ?: ""
 
                 if (jsonText.isNotBlank()) {
-                    val parsedPresets = com.warbodi.smartalarmcalendar.data.repository.PresetJsonExporter.parseFromJson(jsonText)
-                    for ((preset, alarms) in parsedPresets) {
-                        repository.savePresetWithAlarms(preset, alarms)
+                    val backup = com.warbodi.smartalarmcalendar.data.repository.PresetJsonExporter.parseBackupFromJson(jsonText)
+                    val (presetsCount, assignmentsCount) = repository.importBackup(backup)
+                    val message = if (assignmentsCount > 0) {
+                        context.getString(
+                            com.warbodi.smartalarmcalendar.R.string.import_backup_success,
+                            presetsCount,
+                            assignmentsCount
+                        )
+                    } else {
+                        context.getString(
+                            com.warbodi.smartalarmcalendar.R.string.import_success,
+                            presetsCount
+                        )
                     }
                     android.widget.Toast.makeText(
                         context,
-                        context.getString(com.warbodi.smartalarmcalendar.R.string.import_success, parsedPresets.size),
+                        message,
                         android.widget.Toast.LENGTH_SHORT
                     ).show()
                 }
             } catch (e: Exception) {
                 e.printStackTrace()
-                android.widget.Toast.makeText(context, context.getString(com.warbodi.smartalarmcalendar.R.string.import_failed), android.widget.Toast.LENGTH_SHORT).show()
+                android.widget.Toast.makeText(
+                    context,
+                    context.getString(com.warbodi.smartalarmcalendar.R.string.import_failed),
+                    android.widget.Toast.LENGTH_SHORT
+                ).show()
             }
         }
     }

@@ -27,6 +27,49 @@ class AlarmRepository(private val context: Context) {
         return presetDao.getAllPresetsWithAlarmsSync()
     }
 
+    suspend fun getAssignmentsFromDateSync(startDateString: String): List<CalendarAssignment> {
+        return calendarDao.getAssignmentsFromDateSync(startDateString)
+    }
+
+    suspend fun importBackup(backup: ParsedBackup): Pair<Int, Int> {
+        val exportIdToNewId = mutableMapOf<Long, Long>()
+        val nameToNewId = mutableMapOf<String, Long>()
+
+        for (item in backup.presets) {
+            val newPresetId = presetDao.insertPreset(item.preset)
+            val updatedAlarms = item.alarms.map {
+                it.copy(
+                    presetId = newPresetId,
+                    label = it.label.replace("(Già suonata)", "").replace("Già suonata", "").trim()
+                )
+            }
+            if (updatedAlarms.isNotEmpty()) {
+                presetDao.insertAlarms(updatedAlarms)
+            }
+            exportIdToNewId[item.exportId] = newPresetId
+            nameToNewId[item.preset.name] = newPresetId
+        }
+
+        val assignmentsToInsert = backup.assignments.mapNotNull { entry ->
+            val mappedPresetId = exportIdToNewId[entry.presetExportId]
+                ?: nameToNewId[entry.presetName]
+                ?: return@mapNotNull null
+            CalendarAssignment(
+                dateString = entry.dateString,
+                presetId = mappedPresetId
+            )
+        }
+
+        if (assignmentsToInsert.isNotEmpty()) {
+            calendarDao.insertAssignments(assignmentsToInsert)
+        }
+
+        AlarmScheduler.rescheduleAllAlarms(context)
+        SmartAlarmWidgetProvider.updateAllWidgets(context)
+
+        return backup.presets.size to assignmentsToInsert.size
+    }
+
     suspend fun cleanCorruptedData() {
         val presets = presetDao.getAllPresetsWithAlarmsSync()
         for (presetWithAlarms in presets) {
