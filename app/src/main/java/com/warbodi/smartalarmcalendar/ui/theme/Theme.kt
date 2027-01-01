@@ -110,7 +110,7 @@ fun SmartAlarmCalendarTheme(
 ) {
     val isSystemDark = isSystemInDarkTheme()
     val darkTheme = when (themeMode) {
-        "dark" -> true
+        "dark", "pure_black" -> true
         "light" -> false
         else -> isSystemDark
     }
@@ -123,6 +123,24 @@ fun SmartAlarmCalendarTheme(
             } else {
                 if (darkTheme) DarkColorScheme else LightColorScheme
             }
+        }
+        "pure_black" -> {
+            val baseDark = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                dynamicDarkColorScheme(context)
+            } else {
+                DarkColorScheme
+            }
+            baseDark.copy(
+                background = Color.Black,
+                surface = Color.Black,
+                surfaceDim = Color.Black,
+                surfaceContainerLowest = Color.Black,
+                surfaceContainerLow = Color(0xFF0A0A0A),
+                surfaceContainer = Color(0xFF121212),
+                surfaceContainerHigh = Color(0xFF1A1A1A),
+                surfaceContainerHighest = Color(0xFF222222),
+                surfaceVariant = Color(0xFF141414)
+            )
         }
         "blue" -> if (darkTheme) DarkBlueColorScheme else LightBlueColorScheme
         "green" -> if (darkTheme) DarkGreenColorScheme else LightGreenColorScheme

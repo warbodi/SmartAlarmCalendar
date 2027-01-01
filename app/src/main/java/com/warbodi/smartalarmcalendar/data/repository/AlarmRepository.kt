@@ -8,7 +8,15 @@ import com.warbodi.smartalarmcalendar.data.model.Preset
 import com.warbodi.smartalarmcalendar.data.model.PresetAlarm
 import com.warbodi.smartalarmcalendar.data.model.PresetWithAlarms
 import com.warbodi.smartalarmcalendar.widget.SmartAlarmWidgetProvider
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.withContext
+
+data class ImportResult(
+    val newPresetsCount: Int,
+    val reusedPresetsCount: Int,
+    val importedAssignmentsCount: Int
+)
 
 class AlarmRepository(private val context: Context) {
 
@@ -31,43 +39,139 @@ class AlarmRepository(private val context: Context) {
         return calendarDao.getAssignmentsFromDateSync(startDateString)
     }
 
-    suspend fun importBackup(backup: ParsedBackup): Pair<Int, Int> {
-        val exportIdToNewId = mutableMapOf<Long, Long>()
-        val nameToNewId = mutableMapOf<String, Long>()
+    suspend fun importBackup(backup: ParsedBackup): ImportResult = withContext(Dispatchers.IO) {
+        val knownPresets = presetDao.getAllPresetsWithAlarmsSync().toMutableList()
+        val exportIdToTargetId = mutableMapOf<Long, Long>()
+        val nameToTargetId = mutableMapOf<String, Long>()
+
+        var newPresetsCount = 0
+        var reusedPresetsCount = 0
 
         for (item in backup.presets) {
-            val newPresetId = presetDao.insertPreset(item.preset)
-            val updatedAlarms = item.alarms.map {
+            val cleanedAlarms = item.alarms.map {
                 it.copy(
-                    presetId = newPresetId,
-                    label = it.label.replace("(Già suonata)", "").replace("Già suonata", "").trim()
+                    id = 0,
+                    presetId = 0,
+                    label = cleanLegacyLabel(it.label)
                 )
             }
-            if (updatedAlarms.isNotEmpty()) {
-                presetDao.insertAlarms(updatedAlarms)
+            val normalizedName = item.preset.name.trim().lowercase()
+            val normalizedColor = item.preset.colorHex.trim().lowercase()
+            val normalizedDesc = item.preset.description.trim()
+            val strictAlarmsKey = strictAlarmSignature(cleanedAlarms)
+            val looseAlarmsKey = looseAlarmSignature(cleanedAlarms)
+
+            // 1) Exact match (name, color, description, alarms including isEnabled)
+            // 2) Same name & same alarms (including isEnabled)
+            // 3) Same name & same alarm times/labels (avoids duplicates on re-import)
+            val existingMatch = knownPresets.firstOrNull { existing ->
+                existing.preset.name.trim().lowercase() == normalizedName &&
+                    existing.preset.colorHex.trim().lowercase() == normalizedColor &&
+                    existing.preset.description.trim() == normalizedDesc &&
+                    strictAlarmSignature(existing.alarms) == strictAlarmsKey
+            } ?: knownPresets.firstOrNull { existing ->
+                existing.preset.name.trim().lowercase() == normalizedName &&
+                    strictAlarmSignature(existing.alarms) == strictAlarmsKey
+            } ?: knownPresets.firstOrNull { existing ->
+                existing.preset.name.trim().lowercase() == normalizedName &&
+                    looseAlarmSignature(existing.alarms) == looseAlarmsKey
             }
-            exportIdToNewId[item.exportId] = newPresetId
-            nameToNewId[item.preset.name] = newPresetId
+
+            val targetPresetId: Long
+            if (existingMatch != null) {
+                targetPresetId = existingMatch.preset.id
+                reusedPresetsCount++
+            } else {
+                targetPresetId = presetDao.insertPreset(
+                    item.preset.copy(
+                        id = 0,
+                        name = item.preset.name.trim(),
+                        colorHex = item.preset.colorHex.trim(),
+                        description = item.preset.description.trim()
+                    )
+                )
+                val alarmsToInsert = cleanedAlarms.map { it.copy(presetId = targetPresetId) }
+                val insertedAlarmIds = if (alarmsToInsert.isNotEmpty()) {
+                    presetDao.insertAlarms(alarmsToInsert)
+                } else {
+                    emptyList()
+                }
+                val persistedAlarms = alarmsToInsert.zip(insertedAlarmIds) { alarm, id ->
+                    alarm.copy(id = id)
+                }
+                knownPresets.add(
+                    PresetWithAlarms(
+                        preset = item.preset.copy(
+                            id = targetPresetId,
+                            name = item.preset.name.trim(),
+                            colorHex = item.preset.colorHex.trim(),
+                            description = item.preset.description.trim()
+                        ),
+                        alarms = persistedAlarms
+                    )
+                )
+                newPresetsCount++
+            }
+
+            exportIdToTargetId[item.exportId] = targetPresetId
+            nameToTargetId[normalizedName] = targetPresetId
         }
 
         val assignmentsToInsert = backup.assignments.mapNotNull { entry ->
-            val mappedPresetId = exportIdToNewId[entry.presetExportId]
-                ?: nameToNewId[entry.presetName]
+            val mappedPresetId = exportIdToTargetId[entry.presetExportId]
+                ?: nameToTargetId[entry.presetName.trim().lowercase()]
                 ?: return@mapNotNull null
             CalendarAssignment(
                 dateString = entry.dateString,
                 presetId = mappedPresetId
             )
-        }
+        }.distinct()
 
         if (assignmentsToInsert.isNotEmpty()) {
             calendarDao.insertAssignments(assignmentsToInsert)
         }
 
+        val knownPresetsById = knownPresets.associateBy { it.preset.id }
+        backup.dismissedAlarms.forEach { dismissed ->
+            val mappedPresetId = exportIdToTargetId[dismissed.presetExportId]
+                ?: nameToTargetId[dismissed.presetName.trim().lowercase()]
+                ?: return@forEach
+            val preset = knownPresetsById[mappedPresetId] ?: return@forEach
+            val matchingAlarm = preset.alarms.firstOrNull {
+                it.hour == dismissed.hour &&
+                    it.minute == dismissed.minute &&
+                    cleanLegacyLabel(it.label) == cleanLegacyLabel(dismissed.label)
+            } ?: return@forEach
+            AlarmScheduler.markAlarmDismissedEarly(context, dismissed.dateString, matchingAlarm.id)
+        }
+
         AlarmScheduler.rescheduleAllAlarms(context)
         SmartAlarmWidgetProvider.updateAllWidgets(context)
 
-        return backup.presets.size to assignmentsToInsert.size
+        ImportResult(
+            newPresetsCount = newPresetsCount,
+            reusedPresetsCount = reusedPresetsCount,
+            importedAssignmentsCount = assignmentsToInsert.size
+        )
+    }
+
+    private fun cleanLegacyLabel(label: String): String {
+        return label
+            .replace("(Già suonata)", "")
+            .replace("Già suonata", "")
+            .trim()
+    }
+
+    private fun strictAlarmSignature(alarms: List<PresetAlarm>): List<String> {
+        return alarms
+            .map { "${it.hour}:${it.minute}:${cleanLegacyLabel(it.label).lowercase()}:${it.isEnabled}" }
+            .sorted()
+    }
+
+    private fun looseAlarmSignature(alarms: List<PresetAlarm>): List<String> {
+        return alarms
+            .map { "${it.hour}:${it.minute}:${cleanLegacyLabel(it.label).lowercase()}" }
+            .sorted()
     }
 
     suspend fun cleanCorruptedData() {

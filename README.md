@@ -14,7 +14,7 @@ Unlike traditional alarm clocks tied to fixed weekdays (Monday–Friday), **Smar
 
 ## Download
 
-Download the latest signed APK from [**GitHub Releases**](https://github.com/warbodi/SmartAlarmCalendar/releases/latest) (`SmartAlarmCalendar-V1.2.1.apk`).
+Download the latest signed APK from [**GitHub Releases**](https://github.com/warbodi/SmartAlarmCalendar/releases/latest) (`SmartAlarmCalendar-V1.2.2.apk`).
 
 ---
 
@@ -69,7 +69,7 @@ Download the latest signed APK from [**GitHub Releases**](https://github.com/war
 
 - **Organized Collapsible Settings**:
   - Grouped into *Alarm*, *Appearance*, and *System & Data* with active-value summaries.
-  - **Themes**: Dynamic Material You, Ocean Blue, Emerald Green, Crimson Red, Sunset Orange, Light, and Dark.
+  - **Themes**: Dynamic Material You, **Pure Black (Dynamic AMOLED)**, Ocean Blue, Emerald Green, Crimson Red, Sunset Orange, Light, and Dark.
   - **Customizable Floating Glassmorphism Navigation Bar**: adjust horizontal margin, corner radius, vertical margin, and bar thickness in real time.
   - **Ringtone picker with built-in Preview (Play / Stop)**, custom alarm message, vibration toggle, and snooze duration.
   - **In-app Language Switcher**: System default, English, and Italiano.

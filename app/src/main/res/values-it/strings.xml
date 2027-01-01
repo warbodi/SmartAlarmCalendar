@@ -71,9 +71,12 @@
     <string name="export_btn">Esporta</string>
     <string name="import_btn">Importa</string>
     <string name="export_success">Backup esportato con successo!</string>
+    <string name="export_backup_success">Esportati %1$d preset e %2$d giorni programmati!</string>
     <string name="export_failed">Esportazione fallita. Riprova.</string>
     <string name="import_success">%d preset importati con successo!</string>
+    <string name="import_presets_dedup_success">Importati %1$d nuovi preset (%2$d già presenti)</string>
     <string name="import_backup_success">%1$d preset e %2$d giorni programmati importati!</string>
+    <string name="import_backup_dedup_success">Importati %1$d nuovi preset (%2$d già presenti) e %3$d giorni programmati!</string>
     <string name="import_failed">Importazione fallita. Formato JSON non valido.</string>
     <string name="permissions_title">Permessi e Schermo Bloccato</string>
     <string name="overlay_perm_btn">Configura Permesso \'Mostra sopra altre app\'</string>
@@ -84,6 +87,7 @@
     <string name="lang_english">English (Inglese)</string>
     <string name="theme_title">Tema e Colori dell\'App</string>
     <string name="theme_system">Dinamico Material You (Automatico)</string>
+    <string name="theme_pure_black">Nero Puro (AMOLED Dinamico)</string>
     <string name="theme_blue">Blu Oceano</string>
     <string name="theme_green">Verde Smeraldo</string>
     <string name="theme_red">Rosso Cremisi</string>

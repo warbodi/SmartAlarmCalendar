@@ -71,9 +71,12 @@
     <string name="export_btn">Export</string>
     <string name="import_btn">Import</string>
     <string name="export_success">Backup exported successfully!</string>
+    <string name="export_backup_success">Exported %1$d presets and %2$d scheduled days!</string>
     <string name="export_failed">Export failed. Please try again.</string>
     <string name="import_success">%d presets imported successfully!</string>
+    <string name="import_presets_dedup_success">%1$d new presets imported (%2$d already present)</string>
     <string name="import_backup_success">%1$d presets and %2$d scheduled days imported!</string>
+    <string name="import_backup_dedup_success">%1$d new presets (%2$d existing) and %3$d scheduled days imported!</string>
     <string name="import_failed">Import failed. Invalid JSON format.</string>
     <string name="permissions_title">Permissions &amp; Lock Screen</string>
     <string name="overlay_perm_btn">Configure Overlay / Lock Screen Permissions</string>
@@ -84,6 +87,7 @@
     <string name="lang_english">English</string>
     <string name="theme_title">App Theme &amp; Colors</string>
     <string name="theme_system">Dynamic Material You (Automatic)</string>
+    <string name="theme_pure_black">Pure Black (Dynamic AMOLED)</string>
     <string name="theme_blue">Ocean Blue</string>
     <string name="theme_green">Emerald Green</string>
     <string name="theme_red">Crimson Red</string>

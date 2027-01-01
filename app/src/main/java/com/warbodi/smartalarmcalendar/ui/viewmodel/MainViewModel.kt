@@ -204,25 +204,36 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 val todayStr = today.format(DateTimeFormatter.ISO_LOCAL_DATE)
                 val presets = repository.getAllPresetsWithAlarmsSync()
                 val assignments = repository.getAssignmentsFromDateSync(todayStr)
+                com.warbodi.smartalarmcalendar.alarm.AlarmScheduler.loadDismissedEarlySet(context)
+                val dismissedEarlyKeys = com.warbodi.smartalarmcalendar.alarm.AlarmScheduler.dismissedEarlySet.value
                 val jsonText = com.warbodi.smartalarmcalendar.data.repository.PresetJsonExporter.exportToJson(
                     presets = presets,
                     assignments = assignments,
+                    dismissedEarlyKeys = dismissedEarlyKeys,
                     fromDate = today
                 )
-                context.contentResolver.openOutputStream(uri)?.use { os ->
+                val outputStream = context.contentResolver.openOutputStream(uri, "wt")
+                    ?: context.contentResolver.openOutputStream(uri)
+                    ?: throw IllegalStateException("Unable to open output stream")
+                outputStream.use { os ->
                     os.write(jsonText.toByteArray(Charsets.UTF_8))
+                    os.flush()
                 }
                 android.widget.Toast.makeText(
                     context,
-                    context.getString(com.warbodi.smartalarmcalendar.R.string.export_success),
-                    android.widget.Toast.LENGTH_SHORT
+                    context.getString(
+                        com.warbodi.smartalarmcalendar.R.string.export_backup_success,
+                        presets.size,
+                        assignments.size
+                    ),
+                    android.widget.Toast.LENGTH_LONG
                 ).show()
             } catch (e: Exception) {
                 e.printStackTrace()
                 android.widget.Toast.makeText(
                     context,
                     context.getString(com.warbodi.smartalarmcalendar.R.string.export_failed),
-                    android.widget.Toast.LENGTH_SHORT
+                    android.widget.Toast.LENGTH_LONG
                 ).show()
             }
         }
@@ -232,28 +243,42 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             try {
                 val jsonText = context.contentResolver.openInputStream(uri)?.use { isStream ->
-                    isStream.bufferedReader().readText()
+                    isStream.bufferedReader(Charsets.UTF_8).readText()
                 } ?: ""
 
                 if (jsonText.isNotBlank()) {
                     val backup = com.warbodi.smartalarmcalendar.data.repository.PresetJsonExporter.parseBackupFromJson(jsonText)
-                    val (presetsCount, assignmentsCount) = repository.importBackup(backup)
-                    val message = if (assignmentsCount > 0) {
-                        context.getString(
-                            com.warbodi.smartalarmcalendar.R.string.import_backup_success,
-                            presetsCount,
-                            assignmentsCount
-                        )
-                    } else {
-                        context.getString(
-                            com.warbodi.smartalarmcalendar.R.string.import_success,
-                            presetsCount
-                        )
+                    val result = repository.importBackup(backup)
+                    val message = when {
+                        result.reusedPresetsCount > 0 && result.importedAssignmentsCount > 0 ->
+                            context.getString(
+                                com.warbodi.smartalarmcalendar.R.string.import_backup_dedup_success,
+                                result.newPresetsCount,
+                                result.reusedPresetsCount,
+                                result.importedAssignmentsCount
+                            )
+                        result.importedAssignmentsCount > 0 ->
+                            context.getString(
+                                com.warbodi.smartalarmcalendar.R.string.import_backup_success,
+                                result.newPresetsCount,
+                                result.importedAssignmentsCount
+                            )
+                        result.reusedPresetsCount > 0 ->
+                            context.getString(
+                                com.warbodi.smartalarmcalendar.R.string.import_presets_dedup_success,
+                                result.newPresetsCount,
+                                result.reusedPresetsCount
+                            )
+                        else ->
+                            context.getString(
+                                com.warbodi.smartalarmcalendar.R.string.import_success,
+                                result.newPresetsCount
+                            )
                     }
                     android.widget.Toast.makeText(
                         context,
                         message,
-                        android.widget.Toast.LENGTH_SHORT
+                        android.widget.Toast.LENGTH_LONG
                     ).show()
                 }
             } catch (e: Exception) {
@@ -261,7 +286,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 android.widget.Toast.makeText(
                     context,
                     context.getString(com.warbodi.smartalarmcalendar.R.string.import_failed),
-                    android.widget.Toast.LENGTH_SHORT
+                    android.widget.Toast.LENGTH_LONG
                 ).show()
             }
         }

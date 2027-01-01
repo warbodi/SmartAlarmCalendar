@@ -43,6 +43,7 @@ import androidx.compose.material.icons.automirrored.filled.Message
 import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.BatteryChargingFull
+import androidx.compose.material.icons.filled.Contrast
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.FileDownload
@@ -230,6 +231,7 @@ fun SettingsScreen(
 
     val themeOptions = listOf(
         ThemeOption("system", stringResource(R.string.theme_system), icon = Icons.Default.AutoAwesome),
+        ThemeOption("pure_black", stringResource(R.string.theme_pure_black), icon = Icons.Default.Contrast),
         ThemeOption("blue", stringResource(R.string.theme_blue), swatch = Color(0xFF1976D2)),
         ThemeOption("green", stringResource(R.string.theme_green), swatch = Color(0xFF388E3C)),
         ThemeOption("red", stringResource(R.string.theme_red), swatch = Color(0xFFD32F2F)),
